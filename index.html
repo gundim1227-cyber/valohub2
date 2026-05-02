@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>ValoHub</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+  <!-- CSS — ordem importa! -->
+  <link rel="stylesheet" href="css/base.css"/>
+  <link rel="stylesheet" href="css/auth.css"/>
+  <link rel="stylesheet" href="css/layout.css"/>
+  <link rel="stylesheet" href="css/stories.css"/>
+  <link rel="stylesheet" href="css/feed.css"/>
+  <link rel="stylesheet" href="css/chat.css"/>
+  <link rel="stylesheet" href="css/profile.css"/>
+  <link rel="stylesheet" href="css/modals.css"/>
+  <link rel="stylesheet" href="css/components.css"/>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     TELA DE AUTH (Login / Cadastro)
+     ══════════════════════════════════════════════════════════ -->
+<div id="auth">
+  <div class="abox">
+    <div class="alogo">
+      <h1>⚡ VALOHUB</h1>
+      <p>A rede social do Valorant</p>
+    </div>
+
+    <div class="atabs">
+      <button class="atab on" onclick="switchAuth('login')">Entrar</button>
+      <button class="atab"    onclick="switchAuth('reg')">Criar Conta</button>
+    </div>
+
+    <!-- Login -->
+    <form class="aform on" id="fLogin" onsubmit="event.preventDefault();doLogin()">
+      <input class="ainp" id="lUser" placeholder="Usuário" autocomplete="username"/>
+      <input class="ainp" id="lPass" type="password" placeholder="Senha" autocomplete="current-password"/>
+      <div class="aerr" id="loginErr">Usuário ou senha incorretos.</div>
+      <button class="abtn" type="submit">Entrar</button>
+    </form>
+
+    <!-- Cadastro -->
+    <form class="aform" id="fReg" onsubmit="event.preventDefault();doReg()">
+      <input class="ainp" id="rName"  placeholder="Nome completo"/>
+      <input class="ainp" id="rUser"  placeholder="Nome de usuário"/>
+      <input class="ainp" id="rEmail" type="email" placeholder="E-mail"/>
+      <input class="ainp" id="rPass"  type="password" placeholder="Senha"/>
+      <input class="ainp" id="rPass2" type="password" placeholder="Confirmar senha"/>
+      <select class="ainp" id="rRank">
+        <option value="">Selecione seu elo</option>
+        <option>Ferro</option><option>Bronze</option><option>Prata</option>
+        <option>Ouro</option><option>Platina</option><option>Diamante</option>
+        <option>Ascendente</option><option>Imortal</option><option>Radiante</option>
+      </select>
+      <select class="ainp" id="rAgent">
+        <option value="">Agente principal</option>
+        <option>Jett 🌪️</option><option>Reyna 👁️</option><option>Phoenix 🔥</option>
+        <option>Neon ⚡</option><option>Sage 🌿</option><option>Omen 👁️‍🗨️</option>
+        <option>Viper ☠️</option><option>Sova 🏹</option><option>Killjoy 🤖</option>
+        <option>Cypher 🕵️</option><option>Brimstone 🌫️</option><option>Fade 🌑</option>
+        <option>Harbor 🌊</option><option>Gekko 🦎</option><option>Clove 🍀</option>
+      </select>
+      <div class="aerr" id="regErr"></div>
+      <button class="abtn" type="submit">Criar Conta</button>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     APP PRINCIPAL
+     ══════════════════════════════════════════════════════════ -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="slogo"><h2>⚡ VALOHUB</h2></div>
+    <nav class="snav">
+      <button class="sitem on" id="si-feed"          onclick="goPage('feed')">        <i class="fas fa-home"></i>        Feed</button>
+      <button class="sitem"    id="si-explore"        onclick="goPage('explore')">     <i class="fas fa-compass"></i>     Explorar</button>
+      <button class="sitem"    id="si-messages"       onclick="goPage('messages')">    <i class="fas fa-paper-plane"></i> Mensagens</button>
+      <button class="sitem"    id="si-notifications"  onclick="goPage('notifications')"><i class="fas fa-bell"></i>        Notificações</button>
+      <div class="sdiv"></div>
+      <button class="sitem"    id="si-agents"         onclick="goPage('agents')">      <i class="fas fa-user-ninja"></i>  Agentes</button>
+      <button class="sitem"    id="si-weapons"        onclick="goPage('weapons')">     <i class="fas fa-crosshairs"></i>  Armas</button>
+      <button class="sitem"    id="si-leaderboard"    onclick="goPage('leaderboard')"> <i class="fas fa-trophy"></i>      Ranking</button>
+      <button class="sitem"    id="si-clips"          onclick="goPage('clips')">       <i class="fas fa-film"></i>        Clips</button>
+      <div class="sdiv"></div>
+      <button class="sitem"    id="si-profile"        onclick="goPage('profile')">     <i class="fas fa-user"></i>        Perfil</button>
+      <button class="sitem"                           onclick="doLogout()">            <i class="fas fa-sign-out-alt"></i> Sair</button>
+    </nav>
+    <div class="sprof" onclick="goPage('profile')">
+      <img id="profAvt" src="" alt=""/>
+      <div>
+        <div class="spname" id="sidebarName"></div>
+        <div class="sprank" id="sidebarRank"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <h2 id="topbarTitle">🏠 Feed</h2>
+      <div class="sbar">
+        <i class="fas fa-search"></i>
+        <input class="sinp" id="globalSearch"
+               placeholder="Buscar jogadores, agentes, armas..."
+               oninput="doGlobalSearch(this.value)"/>
+        <div class="sdrop" id="searchDrop"></div>
+      </div>
+      <button class="topbar-notif-btn" onclick="goPage('notifications')">
+        <i class="fas fa-bell"></i>
+      </button>
+    </div>
+
+    <!-- PÁGINAS (conteúdo injetado via app.js → injectPages) -->
+    <div id="page-feed"          class="page on"></div>
+    <div id="page-explore"       class="page"></div>
+    <div id="page-messages"      class="page"></div>
+    <div id="page-notifications" class="page"></div>
+    <div id="page-agents"        class="page"></div>
+    <div id="page-weapons"       class="page"></div>
+    <div id="page-leaderboard"   class="page"></div>
+    <div id="page-clips"         class="page"></div>
+    <div id="page-profile"       class="page"></div>
+
+  </div>
+
+  <!-- PAINEL DIREITO -->
+  <div class="rpanel">
+    <div class="wgt">
+      <div class="wgt-title">🔥 Trending</div>
+      <div id="trendingTags"></div>
+    </div>
+    <div class="wgt">
+      <div class="wgt-title">⚡ Agentes em Alta</div>
+      <div id="hotAgents"></div>
+    </div>
+    <div class="wgt">
+      <div class="wgt-title">👥 Sugestões</div>
+      <div id="suggList"></div>
+    </div>
+  </div>
+
+</div><!-- fim #app -->
+
+<!-- BOTTOM NAV (mobile) -->
+<div class="bnav">
+  <button id="bn-feed"          class="on" onclick="goPage('feed')">         <i class="fas fa-home"></i>        Feed</button>
+  <button id="bn-explore"              onclick="goPage('explore')">          <i class="fas fa-compass"></i>     Explorar</button>
+  <button id="bn-messages"             onclick="goPage('messages')">         <i class="fas fa-paper-plane"></i> Msgs</button>
+  <button id="bn-notifications"        onclick="goPage('notifications')">    <i class="fas fa-bell"></i>        Notif</button>
+  <button id="bn-profile"              onclick="goPage('profile')">          <i class="fas fa-user"></i>        Perfil</button>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- MODAIS (injetados via app.js → injectPages) -->
+<div id="modals-container"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     JS — ordem importa!
+     ══════════════════════════════════════════════════════════ -->
+<script src="js/data.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script src="js/stories.js"></script>
+<script src="js/posts.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/agents.js"></script>
+<script src="js/weapons.js"></script>
+<script src="js/leaderboard.js"></script>
+<script src="js/explore.js"></script>
+<script src="js/notifications.js"></script>
+<script src="js/clips.js"></script>
+
+</body>
+</html>
